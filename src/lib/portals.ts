@@ -15,21 +15,6 @@ const CITY_PORTALS: Array<{
   portal: Omit<PortalMatch, "categoryPath">;
 }> = [
   {
-    pattern: /bengaluru|bangalore/i,
-    portal: {
-      id: "bbmp-sahaya",
-      shortName: "BBMP Sahaya 2.0",
-      name: "Bruhat Bengaluru Mahanagara Palike — Sahaya Portal",
-      scope: "municipal",
-      ministryOrBody: "BBMP (Bengaluru Municipal Corporation)",
-      url: "https://sahaya.bbmp.gov.in/",
-      noteEn:
-        "Official Bengaluru municipal portal for roads, potholes, streetlights, drains, and waste.",
-      noteHi:
-        "बेंगलुरु में सड़क, गड्ढे, स्ट्रीटलाइट, नाली और कचरा शिकायतों के लिए आधिकारिक BBMP पोर्टल।",
-    },
-  },
-  {
     pattern: /delhi|new delhi/i,
     portal: {
       id: "delhi-pgms",
@@ -57,21 +42,6 @@ const CITY_PORTALS: Array<{
         "Official Mumbai municipal portal for ward-level civic grievance registration.",
       noteHi:
         "मुंबई में वार्ड स्तर की नागरिक शिकायतों के लिए आधिकारिक BMC पोर्टल।",
-    },
-  },
-  {
-    pattern: /hyderabad/i,
-    portal: {
-      id: "ghmc-hyderabad",
-      shortName: "MyGHMC Grievance",
-      name: "Greater Hyderabad Municipal Corporation — Grievance Redressal",
-      scope: "municipal",
-      ministryOrBody: "Greater Hyderabad Municipal Corporation (GHMC)",
-      url: "https://igs.ghmc.gov.in/",
-      noteEn:
-        "Official Hyderabad municipal grievance portal for civic works and sanitation.",
-      noteHi:
-        "हैदराबाद में नागरिक और स्वच्छता शिकायतों के लिए आधिकारिक GHMC पोर्टल।",
     },
   },
   {
