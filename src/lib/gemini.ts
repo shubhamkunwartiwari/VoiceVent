@@ -92,6 +92,23 @@ export const LETTER_RESPONSE_SCHEMA: Schema = {
   ],
 };
 
+/** Races a promise against a timeout and always clears the timer. */
+export function raceWithTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(message);
+      err.name = "TimeoutError";
+      reject(err);
+    }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 function isOverloadError(msg: string): boolean {
   return /503|UNAVAILABLE|overloaded|high demand|Service Unavailable/i.test(msg);
 }
@@ -121,14 +138,6 @@ export async function generateGeminiJson(params: {
       : Math.min(remainingMs, attempt === 0 ? 11000 : 8000);
 
     try {
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => {
-          const err = new Error("Request timed out");
-          err.name = "TimeoutError";
-          reject(err);
-        }, attemptBudgetMs);
-      });
-
       const generatePromise = ai.models.generateContent({
         model,
         contents: params.userPrompt,
@@ -140,7 +149,11 @@ export async function generateGeminiJson(params: {
         },
       });
 
-      const response = await Promise.race([generatePromise, timeoutPromise]);
+      const response = await raceWithTimeout(
+        generatePromise,
+        attemptBudgetMs,
+        "Request timed out"
+      );
       const rawText = (response.text ?? "").trim();
       if (!rawText) {
         throw new Error("Empty Gemini response");

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createGeminiClient } from "@/lib/gemini";
+import { createGeminiClient, raceWithTimeout } from "@/lib/gemini";
 import type { Language } from "@/lib/types";
 
 const MAX_AUDIO_BASE64_BYTES = 10 * 1024 * 1024;
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "GEMINI_API_KEY is not configured. Add it in Settings > Secrets or .env.local and retry.",
+          "GEMINI_API_KEY is not configured. Add it to .env.local and restart the server.",
         code: "MISSING_API_KEY",
       },
       { status: 500 }
@@ -66,14 +66,6 @@ export async function POST(request: Request) {
   const ai = createGeminiClient(geminiKey);
 
   try {
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => {
-        const err = new Error("Audio transcription timed out");
-        err.name = "TimeoutError";
-        reject(err);
-      }, TRANSCRIBE_TIMEOUT_MS);
-    });
-
     const generatePromise = ai.models.generateContent({
       model: "gemini-3.5-transcribe",
       contents: {
@@ -89,7 +81,11 @@ export async function POST(request: Request) {
       },
     });
 
-    const response = await Promise.race([generatePromise, timeoutPromise]);
+    const response = await raceWithTimeout(
+      generatePromise,
+      TRANSCRIBE_TIMEOUT_MS,
+      "Audio transcription timed out"
+    );
     const text = (response.text ?? "").trim();
 
     if (!text) {
@@ -119,7 +115,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Gemini API key was rejected. Check GEMINI_API_KEY in Settings > Secrets or .env.local.",
+            "Gemini API key was rejected. Check GEMINI_API_KEY in .env.local.",
           code: "INVALID_API_KEY",
         },
         { status: 500 }

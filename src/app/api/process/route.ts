@@ -53,7 +53,7 @@ function mapGeminiErrorResponse(
     return NextResponse.json(
       {
         error:
-          "Gemini API key was rejected. Check GEMINI_API_KEY in Settings > Secrets or .env.local.",
+          "Gemini API key was rejected. Check GEMINI_API_KEY in .env.local.",
         code: "INVALID_API_KEY",
       },
       { status: 500 }
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "GEMINI_API_KEY is not configured. Add it in Settings > Secrets or .env.local and retry.",
+          "GEMINI_API_KEY is not configured. Add it to .env.local and restart the server.",
         code: "MISSING_API_KEY",
       },
       { status: 500 }
