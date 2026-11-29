@@ -17,7 +17,7 @@ VoiceVent is a voice-first civic complaint web application designed for Indian r
    ```bash
    npm install
    ```
-2. Create `.env.local` in the project root (or configure `GEMINI_API_KEY` in Settings > Secrets) and add your Gemini API key:
+2. Create `.env.local` in the project root and add your Gemini API key:
    ```bash
    GEMINI_API_KEY="your-gemini-api-key"
    ```
@@ -30,15 +30,15 @@ VoiceVent is a voice-first civic complaint web application designed for Indian r
 ### Running Unit Tests
 
 ```bash
-npx --yes tsx --test src/lib/civic.test.ts
+npm test
 ```
 
 ## Decisions
 
-- **Server-side `@google/genai` SDK with structured `responseSchema`**: Calls `gemini-4-hydrogen` with `ThinkingLevel.LOW`, strict JSON schema validation, and a `9500ms` server timeout / `10000ms` client `AbortController` budget so extraction and letter drafting remain fast and schema-safe.
+- **Server-side `@google/genai` SDK with structured `responseSchema`**: Calls `gemini-4-hydrogen` with `ThinkingLevel.LOW`, strict JSON schema validation, and a `22000ms` server timeout / `26000ms` client `AbortController` budget so extraction and letter drafting remain fast and schema-safe.
 - **Deterministic post-processing & `[not provided]` enforcement**: `normalizeExtraction` and `normalizeLetter` in `src/lib/civic.ts` deterministically enforce missing-field priority (`location`, then `category`, then `duration`), clamp confidence values, apply `DEPARTMENT_MAP`, and preserve `[not provided]` / `[City]` placeholders even if the model omits them.
 - **Live resident sign-off updates**: Editing Name, Phone, or Address on the final Letter screen updates the letter preview and PDF output immediately in the browser via `applyUserDetailsToLetter` without making an extra API roundtrip.
-- **Bilingual UI & Devanagari support**: Loaded `Noto Sans Devanagari` alongside `Plus Jakarta Sans` so Hindi prompts and labels render crisply at high contrast on 360px mobile screens outdoors.
+- **Bilingual UI & Devanagari support**: Self-hosted `Noto Sans Devanagari` alongside `Plus Jakarta Sans` (via `@fontsource`, so `npm run build` works offline) so Hindi prompts and labels render crisply at high contrast on 360px mobile screens outdoors.
 - **Single-page state flow**: Kept all 6 user steps (`language` -> `speak` -> `understanding` -> `clarify` -> `confirm` -> `letter`) in React state so nothing is stored on any server, while saving only the selected language (`"en"` or `"hi"`) in `localStorage`.
 
 ## Known Limits

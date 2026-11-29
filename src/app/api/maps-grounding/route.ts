@@ -4,6 +4,7 @@ import {
   createGeminiClient,
   GEMINI_FALLBACK_MODEL,
   GEMINI_MODEL,
+  raceWithTimeout,
 } from "@/lib/gemini";
 import type { ComplaintCategory, Language, MapsPlace } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "GEMINI_API_KEY is not configured. Add it in Settings > Secrets or .env.local and retry.",
+          "GEMINI_API_KEY is not configured. Add it to .env.local and restart the server.",
         code: "MISSING_API_KEY",
       },
       { status: 500 }
@@ -93,14 +94,6 @@ export async function POST(request: Request) {
     const model = modelsToTry[i];
     const isLast = i === modelsToTry.length - 1;
     try {
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => {
-          const err = new Error("Maps verification timed out");
-          err.name = "TimeoutError";
-          reject(err);
-        }, isLast ? MAPS_TIMEOUT_MS : 11000);
-      });
-
       const generatePromise = ai.models.generateContent({
         model,
         contents: prompt,
@@ -121,7 +114,11 @@ export async function POST(request: Request) {
         },
       });
 
-      const response = await Promise.race([generatePromise, timeoutPromise]);
+      const response = await raceWithTimeout(
+        generatePromise,
+        isLast ? MAPS_TIMEOUT_MS : 11000,
+        "Maps verification timed out"
+      );
       const summaryText = (response.text ?? "").trim();
 
       const chunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks ??

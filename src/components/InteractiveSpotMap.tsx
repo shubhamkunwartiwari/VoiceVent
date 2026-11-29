@@ -712,7 +712,7 @@ export function InteractiveSpotMap(props: InteractiveSpotMapProps) {
       <div className="rounded-xl bg-stone-100 border border-stone-300 px-4 py-3 text-xs sm:text-sm text-slate-700">
         {props.language === "hi"
           ? "इंटरैक्टिव Google Map लोड करने के लिए Google Maps API key आवश्यक है।"
-          : "Configure a Google Maps API key in Settings > Secrets to enable the interactive map pin picker."}
+          : "Add a Google Maps API key to .env.local to enable the interactive map pin picker."}
       </div>
     );
   }
