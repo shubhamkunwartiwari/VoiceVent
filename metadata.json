@@ -1,0 +1,6 @@
+{
+  "name": "VoiceVent",
+  "description": "Speak civic complaints in English or Hindi and get a formal municipal complaint letter PDF.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
