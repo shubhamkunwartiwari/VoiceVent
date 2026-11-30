@@ -11,12 +11,35 @@ VoiceVent is a voice-first civic complaint web application designed for Indian r
 - **Read-Aloud**: Browser `window.speechSynthesis`
 - **PDF Export**: Client-side `jsPDF` (zero database, zero file storage, zero accounts)
 
-## Setup & Run
+## Quick Start with Docker (one command)
+
+Requirements: Docker with Compose.
+
+1. Copy the example file and add your keys:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Set `GEMINI_API_KEY` in `.env.local`. Set `GOOGLE_MAPS_API_KEY` and `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` too if you want the map pin picker and the Maps check.
+2. Start the app:
+   ```bash
+   docker compose up --build
+   ```
+3. Open `http://localhost:3000`.
+
+Notes:
+- `.env.local` is read at run time and is never copied into the image.
+- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is inlined into the browser code at build time. If you change it, run `docker compose up --build` again.
+- Without `GEMINI_API_KEY`, the app starts but complaint processing shows a "not configured" error.
+- To stop the app, press `Ctrl+C` or run `docker compose down`.
+
+## Setup & Run (without Docker)
+
 
 1. Install dependencies:
    ```bash
-   npm install
+   bun install
    ```
+   (`npm install` also works.)
 2. Create `.env.local` in the project root and add your Gemini API key:
    ```bash
    GEMINI_API_KEY="your-gemini-api-key"
